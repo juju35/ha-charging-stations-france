@@ -17,6 +17,9 @@
     },
     "error": {
       "not_in_france": "Ez a hely nem Franciaországban van."
+    },
+    "abort": {
+      "already_configured": "Már be van állítva"
     }
   },
   "options": {

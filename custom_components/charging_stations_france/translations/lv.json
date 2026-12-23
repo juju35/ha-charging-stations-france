@@ -17,6 +17,9 @@
     },
     "error": {
       "not_in_france": "Šī vieta nav Francijā."
+    },
+    "abort": {
+      "already_configured": "Jau iestatīts"
     }
   },
   "options": {

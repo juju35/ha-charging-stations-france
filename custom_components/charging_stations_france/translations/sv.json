@@ -17,6 +17,9 @@
     },
     "error": {
       "not_in_france": "Platsen ligger inte i Frankrike."
+    },
+    "abort": {
+      "already_configured": "Redan konfigurerad"
     }
   },
   "options": {

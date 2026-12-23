@@ -17,6 +17,9 @@
     },
     "error": {
       "not_in_france": "Ta kraj ni v Franciji."
+    },
+    "abort": {
+      "already_configured": "Že nastavljeno"
     }
   },
   "options": {

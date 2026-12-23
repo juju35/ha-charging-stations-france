@@ -17,6 +17,9 @@
     },
     "error": {
       "not_in_france": "Αυτό το μέρος δεν βρίσκεται στη Γαλλία."
+    },
+    "abort": {
+      "already_configured": "Έχει ήδη ρυθμιστεί"
     }
   },
   "options": {

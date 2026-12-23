@@ -17,6 +17,9 @@
     },
     "error": {
       "not_in_france": "Ово место није у Француској."
+    },
+    "abort": {
+      "already_configured": "Већ подешено"
     }
   },
   "options": {

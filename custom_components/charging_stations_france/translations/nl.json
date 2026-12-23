@@ -17,6 +17,9 @@
     },
     "error": {
       "not_in_france": "Deze plaats ligt niet in Frankrijk."
+    },
+    "abort": {
+      "already_configured": "Al ingesteld"
     }
   },
   "options": {

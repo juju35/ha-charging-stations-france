@@ -17,6 +17,9 @@
     },
     "error": {
       "not_in_france": "Ce lieu n'est pas en France."
+    },
+    "abort": {
+      "already_configured": "Déjà configuré"
     }
   },
   "options": {
