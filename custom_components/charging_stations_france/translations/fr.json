@@ -1,0 +1,55 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Bornes de recharge",
+        "description": "Choisissez un lieu en France et la distance autour. La première lecture du registre national prend quelques minutes.",
+        "data": {
+          "location": "Lieu et rayon",
+          "min_power": "Puissance minimale",
+          "connectors": "Prises",
+          "interval": "Minutes entre deux lectures de l'état des points"
+        },
+        "data_description": {
+          "interval": "Le fichier du pays entier est lu à chaque fois, environ 10 Mo."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "Ce lieu n'est pas en France."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Bornes de recharge",
+        "description": "Choisissez un lieu en France et la distance autour. La première lecture du registre national prend quelques minutes.",
+        "data": {
+          "location": "Lieu et rayon",
+          "min_power": "Puissance minimale",
+          "connectors": "Prises",
+          "interval": "Minutes entre deux lectures de l'état des points"
+        },
+        "data_description": {
+          "interval": "Le fichier du pays entier est lu à chaque fois, environ 10 Mo."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "Ce lieu n'est pas en France."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "free_points": {
+        "name": "Points de charge libres"
+      },
+      "nearest_free": {
+        "name": "Point libre le plus proche"
+      },
+      "stations": {
+        "name": "Stations de recharge"
+      }
+    }
+  }
+}

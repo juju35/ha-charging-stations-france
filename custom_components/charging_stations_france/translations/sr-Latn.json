@@ -1,0 +1,55 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Stanice za punjenje",
+        "description": "Izaberite mesto u Francuskoj i udaljenost oko njega. Prvo čitanje nacionalnog registra traje nekoliko minuta.",
+        "data": {
+          "location": "Mesto i poluprečnik",
+          "min_power": "Najmanja snaga",
+          "connectors": "Priključci",
+          "interval": "Minuti između dva čitanja stanja"
+        },
+        "data_description": {
+          "interval": "Svaki put se čita datoteka cele zemlje, oko 10 megabajta."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "Ovo mesto nije u Francuskoj."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Stanice za punjenje",
+        "description": "Izaberite mesto u Francuskoj i udaljenost oko njega. Prvo čitanje nacionalnog registra traje nekoliko minuta.",
+        "data": {
+          "location": "Mesto i poluprečnik",
+          "min_power": "Najmanja snaga",
+          "connectors": "Priključci",
+          "interval": "Minuti između dva čitanja stanja"
+        },
+        "data_description": {
+          "interval": "Svaki put se čita datoteka cele zemlje, oko 10 megabajta."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "Ovo mesto nije u Francuskoj."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "free_points": {
+        "name": "Slobodna mesta za punjenje"
+      },
+      "nearest_free": {
+        "name": "Najbliže slobodno mesto"
+      },
+      "stations": {
+        "name": "Stanice za punjenje"
+      }
+    }
+  }
+}

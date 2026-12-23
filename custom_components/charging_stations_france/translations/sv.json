@@ -1,0 +1,55 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Laddstationer",
+        "description": "Välj en plats i Frankrike och avståndet runt den. Första läsningen av det nationella registret tar några minuter.",
+        "data": {
+          "location": "Plats och radie",
+          "min_power": "Minsta effekt",
+          "connectors": "Kontakter",
+          "interval": "Minuter mellan två läsningar av tillståndet"
+        },
+        "data_description": {
+          "interval": "Filen för hela landet läses varje gång, cirka 10 MB."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "Platsen ligger inte i Frankrike."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Laddstationer",
+        "description": "Välj en plats i Frankrike och avståndet runt den. Första läsningen av det nationella registret tar några minuter.",
+        "data": {
+          "location": "Plats och radie",
+          "min_power": "Minsta effekt",
+          "connectors": "Kontakter",
+          "interval": "Minuter mellan två läsningar av tillståndet"
+        },
+        "data_description": {
+          "interval": "Filen för hela landet läses varje gång, cirka 10 MB."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "Platsen ligger inte i Frankrike."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "free_points": {
+        "name": "Lediga laddpunkter"
+      },
+      "nearest_free": {
+        "name": "Närmaste lediga punkt"
+      },
+      "stations": {
+        "name": "Laddstationer"
+      }
+    }
+  }
+}

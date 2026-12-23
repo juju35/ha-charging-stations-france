@@ -1,0 +1,55 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Uzlādes stacijas",
+        "description": "Izvēlieties vietu Francijā un attālumu ap to. Pirmā valsts reģistra nolasīšana aizņem dažas minūtes.",
+        "data": {
+          "location": "Vieta un rādiuss",
+          "min_power": "Minimālā jauda",
+          "connectors": "Savienotāji",
+          "interval": "Minūtes starp stāvokļa nolasīšanām"
+        },
+        "data_description": {
+          "interval": "Katru reizi tiek nolasīts visas valsts fails, apmēram 10 MB."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "Šī vieta nav Francijā."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Uzlādes stacijas",
+        "description": "Izvēlieties vietu Francijā un attālumu ap to. Pirmā valsts reģistra nolasīšana aizņem dažas minūtes.",
+        "data": {
+          "location": "Vieta un rādiuss",
+          "min_power": "Minimālā jauda",
+          "connectors": "Savienotāji",
+          "interval": "Minūtes starp stāvokļa nolasīšanām"
+        },
+        "data_description": {
+          "interval": "Katru reizi tiek nolasīts visas valsts fails, apmēram 10 MB."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "Šī vieta nav Francijā."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "free_points": {
+        "name": "Brīvie uzlādes punkti"
+      },
+      "nearest_free": {
+        "name": "Tuvākais brīvais punkts"
+      },
+      "stations": {
+        "name": "Uzlādes stacijas"
+      }
+    }
+  }
+}

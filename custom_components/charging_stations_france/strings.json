@@ -1,0 +1,55 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Charging stations",
+        "description": "Choose a place in France and how far around it to look. The first reading of the national register takes a few minutes.",
+        "data": {
+          "location": "Place and radius",
+          "min_power": "Minimum power",
+          "connectors": "Connectors",
+          "interval": "Minutes between two readings of the state of the points"
+        },
+        "data_description": {
+          "interval": "The file of the whole country is read each time, about 10 MB."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "This place is not in France."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Charging stations",
+        "description": "Choose a place in France and how far around it to look. The first reading of the national register takes a few minutes.",
+        "data": {
+          "location": "Place and radius",
+          "min_power": "Minimum power",
+          "connectors": "Connectors",
+          "interval": "Minutes between two readings of the state of the points"
+        },
+        "data_description": {
+          "interval": "The file of the whole country is read each time, about 10 MB."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "This place is not in France."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "free_points": {
+        "name": "Free charging points"
+      },
+      "nearest_free": {
+        "name": "Nearest free point"
+      },
+      "stations": {
+        "name": "Charging stations"
+      }
+    }
+  }
+}

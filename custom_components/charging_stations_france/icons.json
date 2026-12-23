@@ -1,0 +1,15 @@
+{
+  "entity": {
+    "sensor": {
+      "free_points": {
+        "default": "mdi:ev-station"
+      },
+      "nearest_free": {
+        "default": "mdi:map-marker-distance"
+      },
+      "stations": {
+        "default": "mdi:map-marker-multiple"
+      }
+    }
+  }
+}

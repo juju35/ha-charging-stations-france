@@ -1,0 +1,55 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Polnilne postaje",
+        "description": "Izberite kraj v Franciji in razdaljo okoli njega. Prvo branje nacionalnega registra traja nekaj minut.",
+        "data": {
+          "location": "Kraj in polmer",
+          "min_power": "Najmanjša moč",
+          "connectors": "Priključki",
+          "interval": "Minute med branji stanja"
+        },
+        "data_description": {
+          "interval": "Vsakič se prebere datoteka celotne države, približno 10 MB."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "Ta kraj ni v Franciji."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Polnilne postaje",
+        "description": "Izberite kraj v Franciji in razdaljo okoli njega. Prvo branje nacionalnega registra traja nekaj minut.",
+        "data": {
+          "location": "Kraj in polmer",
+          "min_power": "Najmanjša moč",
+          "connectors": "Priključki",
+          "interval": "Minute med branji stanja"
+        },
+        "data_description": {
+          "interval": "Vsakič se prebere datoteka celotne države, približno 10 MB."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "Ta kraj ni v Franciji."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "free_points": {
+        "name": "Prosta polnilna mesta"
+      },
+      "nearest_free": {
+        "name": "Najbližje prosto mesto"
+      },
+      "stations": {
+        "name": "Polnilne postaje"
+      }
+    }
+  }
+}

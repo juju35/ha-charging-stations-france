@@ -1,0 +1,55 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nabíjacie stanice",
+        "description": "Vyberte miesto vo Francúzsku a vzdialenosť okolo neho. Prvé čítanie národného registra trvá niekoľko minút.",
+        "data": {
+          "location": "Miesto a polomer",
+          "min_power": "Minimálny výkon",
+          "connectors": "Konektory",
+          "interval": "Minúty medzi čítaniami stavu"
+        },
+        "data_description": {
+          "interval": "Zakaždým sa číta súbor celej krajiny, asi 10 MB."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "Toto miesto nie je vo Francúzsku."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Nabíjacie stanice",
+        "description": "Vyberte miesto vo Francúzsku a vzdialenosť okolo neho. Prvé čítanie národného registra trvá niekoľko minút.",
+        "data": {
+          "location": "Miesto a polomer",
+          "min_power": "Minimálny výkon",
+          "connectors": "Konektory",
+          "interval": "Minúty medzi čítaniami stavu"
+        },
+        "data_description": {
+          "interval": "Zakaždým sa číta súbor celej krajiny, asi 10 MB."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "Toto miesto nie je vo Francúzsku."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "free_points": {
+        "name": "Voľné nabíjacie body"
+      },
+      "nearest_free": {
+        "name": "Najbližší voľný bod"
+      },
+      "stations": {
+        "name": "Nabíjacie stanice"
+      }
+    }
+  }
+}
