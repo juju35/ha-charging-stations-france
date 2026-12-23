@@ -22,7 +22,6 @@ from .const import (
     CONF_MIN_POWER,
     DEFAULT_INTERVAL,
     DOMAIN,
-    MAX_STATIONS,
     REGISTER_INTERVAL,
     REGISTER_RETRY,
     STATES_KEPT,
@@ -149,4 +148,4 @@ class ChargingCoordinator(DataUpdateCoordinator[dict[str, str]]):
             station["points"].append({"connectors": point["connectors"], "power": point["power"], "status": status})
             station["free"] += status == FREE
             station["accessible"] += point["accessible"]
-        return sorted(found.values(), key=lambda station: station["distance"])[:MAX_STATIONS]
+        return sorted(found.values(), key=lambda station: station["distance"])

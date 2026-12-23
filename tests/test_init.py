@@ -14,7 +14,7 @@ from custom_components.charging_stations_france import api
 from custom_components.charging_stations_france.const import DOMAIN
 from custom_components.charging_stations_france.diagnostics import async_get_config_entry_diagnostics
 
-from .conftest import HOME, POINTS, STATES, state, table
+from .conftest import HOME, POINTS, STATES, point, state, table
 
 
 async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
@@ -38,6 +38,16 @@ async def test_stations(hass: HomeAssistant, service, entry) -> None:
     assert _state(hass, "charging_stations").state == "2"
     assert float(_state(hass, "nearest_free_point").state) == hall["distance"]
     assert _state(hass, "nearest_free_point").attributes["name"] == "Market Hall"
+
+
+async def test_every_station_is_counted(hass: HomeAssistant, aioclient_mock, entry) -> None:
+    keys = [f"FRXYZE{i}" for i in range(80)]
+    aioclient_mock.get(api.REGISTER_URL, text=table([point(key, f"FRXYZP{key}") for key in keys]))
+    aioclient_mock.get(api.STATES_URL, text=table([state(key) for key in keys]))
+    await _setup(hass, entry)
+    assert (_state(hass).state, _state(hass, "charging_stations").state) == ("80", "80")
+    # The card receives the nearest ones only.
+    assert len(_state(hass).attributes["stations"]) == 60
 
 
 async def test_the_register_is_kept(hass: HomeAssistant, service, entry) -> None:

@@ -6,7 +6,14 @@ from datetime import datetime
 
 import pytest
 
-from custom_components.charging_stations_france.register import CsvPieces, distance, opening, parse, parse_state
+from custom_components.charging_stations_france.register import (
+    MAX_ROW,
+    CsvPieces,
+    distance,
+    opening,
+    parse,
+    parse_state,
+)
 
 from .conftest import POINTS, point, table
 
@@ -20,6 +27,20 @@ def test_pieces_of_any_size(size: int) -> None:
     rows += file.feed(b"", last=True)
     assert [row["id_pdc_itinerance"] for row in rows] == [row["id_pdc_itinerance"] for row in POINTS]
     assert rows[3]["nom_station"] == "South\nstation"
+
+
+@pytest.mark.parametrize("size", [50, 100000])
+@pytest.mark.parametrize("bad", ['1,5" cable', '1,"never closed'])
+def test_a_stray_quote_does_not_hold_the_file(bad: str, size: int) -> None:
+    data = ("id,name\n" + bad + "\n" + "".join(f'{i},"name, {i}"\n' for i in range(2, 9000))).encode()
+    file, ids = CsvPieces(), []
+    for start in range(0, len(data), size):
+        ids += [row["id"] for row in file.feed(data[start : start + size])]
+        assert len(file._rest) <= MAX_ROW + size
+    ids += [row["id"] for row in file.feed(b"", last=True)]
+    # At worst the line itself is lost, or the few that its quote swallows.
+    assert ids[-1] == "8999"
+    assert len(ids) >= 8995
 
 
 def test_last_line_without_a_break() -> None:

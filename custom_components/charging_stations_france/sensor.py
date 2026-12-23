@@ -9,6 +9,7 @@ from homeassistant.const import UnitOfLength
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from .const import MAX_STATIONS
 from .coordinator import ChargingConfigEntry
 from .entity import ChargingEntity
 from .register import UNKNOWN
@@ -58,7 +59,7 @@ class FreePointsSensor(ChargingSensor):
         known = any(point["status"] != UNKNOWN for station in stations for point in station["points"])
         self._attr_native_value = sum(station["free"] for station in stations) if known else None
         self._attr_extra_state_attributes = {
-            "stations": stations,
+            "stations": stations[:MAX_STATIONS],
             "ready": self.coordinator.points is not None,
             "states_read": read.isoformat() if read else None,
         }

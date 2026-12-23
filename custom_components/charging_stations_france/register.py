@@ -26,11 +26,20 @@ _DAYS = ("mo", "tu", "we", "th", "fr", "sa", "su")
 _DAY = f"(?:{'|'.join(_DAYS)})"
 _RULE = re.compile(rf"((?:{_DAY}(?:\s*-\s*{_DAY})?[\s,]*)*)(\d{{1,2}}):(\d{{2}})\s*-\s*(\d{{1,2}}):(\d{{2}})")
 
+# A field between quotes, and its closing quote when it has one: a quote inside a bare field (5" cable) opens nothing.
+_QUOTED = re.compile(rb'(?:^|,)"[^"]*(?:""[^"]*)*("?)')
+MAX_ROW = 1 << 16
+
 type Row = dict[str, str]
 
 
+def _unfinished(row: bytes) -> bool:
+    """Whether a line break of a row is between quotes: the next line belongs to it."""
+    return b'"' in row and any(not found[1] for found in _QUOTED.finditer(row))
+
+
 class CsvPieces:
-    """Rows of a CSV file received in pieces: only the unfinished line is kept between two of them."""
+    """Rows of a CSV file received in pieces: only the unfinished row is kept between two of them."""
 
     def __init__(self) -> None:
         self._rest = b""
@@ -38,14 +47,22 @@ class CsvPieces:
 
     def feed(self, piece: bytes, last: bool = False) -> Iterator[Row]:
         """The rows completed by a piece."""
-        data = self._rest + piece
-        end = len(data) if last else data.rfind(b"\n") + 1
-        # A line break between quotes does not end a row.
-        while end and not last and data.count(b'"', 0, end) % 2:
-            end = data.rfind(b"\n", 0, end - 1) + 1
-        self._rest = data[end:]
-        lines = csv.reader(io.StringIO(data[:end].decode("utf-8", "replace"), newline=""))
-        for values in lines:
+        lines = (self._rest + piece).splitlines(keepends=True)
+        whole: list[bytes] = []
+        start = at = 0
+        while at < len(lines):
+            if not last and not lines[at].endswith(b"\n"):
+                break
+            row = b"".join(lines[start : at + 1])
+            at += 1
+            if not _unfinished(row):
+                whole.append(row)
+                start = at
+            elif len(row) > MAX_ROW:
+                # A quote that nothing closes: its line alone is lost, not the rest of the file.
+                start = at = start + 1
+        self._rest = b"" if last else b"".join(lines[start:])
+        for values in csv.reader(io.StringIO(b"".join(whole).decode("utf-8", "replace"), newline="")):
             if not values:
                 continue
             if self._columns:

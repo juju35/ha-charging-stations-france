@@ -67,6 +67,8 @@ function ago(hass, ms) {
   return new Intl.RelativeTimeFormat(locale(hass), { numeric: 'auto' }).format(Math.round(seconds / size), unit);
 }
 
+const known = (state) => Boolean(state) && !['unknown', 'unavailable'].includes(state.state);
+const numeric = (state) => (known(state) && Number.isFinite(Number(state.state)) ? Number(state.state) : null);
 
 // ── Pieces ───────────────────────────────────────────────────────────────────
 const pill = (text, level = 'ok') => `<span class="pl ${level}"><i></i><span>${esc(text)}</span></span>`;
@@ -97,7 +99,6 @@ function cardModel(hass, config) {
   const all = a.stations || [];
   const free = all.filter((s) => s.free && s.open !== false);
   const states = all.flatMap((s) => s.points.map((p) => p.status));
-  const count = states.filter((s) => s === 'free').length;
   const shown = (config.only_free ? free : all).slice(0, Math.max(1, Number(config.stations) || DEFAULTS.stations));
   const read = states.some((s) => s !== 'unknown');
   return {
@@ -111,7 +112,8 @@ function cardModel(hass, config) {
     level: free.length ? 'ok' : read ? 'wa' : 'na',
     flags: free.length ? ['free'] : [],
     status: free.length ? tr(hass, 'free_at', { d: away(hass, free[0].distance) }) : read ? tr(hass, 'none_free') : tr(hass, 'unknown'),
-    sub: all.length ? tr(hass, 'sub', { n: all.length, m: count }) : '',
+    // The sensors count every station, the list holds the nearest ones.
+    sub: all.length ? tr(hass, 'sub', { n: numeric(hass.states?.[own.stations]) ?? all.length, m: numeric(points) ?? 0 }) : '',
   };
 }
 

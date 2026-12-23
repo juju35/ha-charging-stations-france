@@ -51,7 +51,7 @@ THEMES = {
 NOW = "2026-12-16T11:00:00+00:00"
 
 
-FREE, BUSY, OUT, UNKNOWN = "free", "busy", "out", "unknown"
+FREE, BUSY, BROKEN, UNKNOWN = "free", "busy", "out", "unknown"
 
 
 def points(connector: str, power: float, *states: str) -> list[dict]:
@@ -82,7 +82,7 @@ STATIONS = [
         "Market Hall car park",
         "Voltaic",
         0.85,
-        points("ccs", 150, FREE, BUSY, FREE, FREE) + points("type_2", 22, BUSY, FREE) + points("chademo", 50, OUT),
+        points("ccs", 150, FREE, BUSY, FREE, FREE) + points("type_2", 22, BUSY, FREE) + points("chademo", 50, BROKEN),
         always_open=True,
         price="0.45 €/kWh",
         card=True,
@@ -103,7 +103,7 @@ STATIONS = [
         "North shopping centre",
         "Borneo",
         3.4,
-        points("ccs", 300, FREE, BUSY, FREE, FREE, BUSY, FREE, BUSY, OUT),
+        points("ccs", 300, FREE, BUSY, FREE, FREE, BUSY, FREE, BUSY, BROKEN),
         closes="21:00",
         price="0.39 €/kWh",
         card=True,

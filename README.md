@@ -87,7 +87,7 @@ The first reading of the register, more than 100 MB, takes a few minutes in the 
 
 | Entity | State | Attributes |
 |---|---|---|
-| Free charging points | how many | `stations`, `ready`, `states_read` |
+| Free charging points | how many, in all the stations | `stations`, `ready`, `states_read` |
 | Nearest free point | km | `name`, `operator`, `address`, `latitude`, `longitude`, `free`, `price` |
 | Charging stations | how many | |
 
