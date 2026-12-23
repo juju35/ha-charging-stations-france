@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Postos de carregamento",
+        "description": "Escolha um local em França e a distância em redor. A primeira leitura do registo nacional demora alguns minutos.",
+        "data": {
+          "location": "Local e raio",
+          "min_power": "Potência mínima",
+          "connectors": "Conectores",
+          "interval": "Minutos entre duas leituras do estado dos pontos"
+        },
+        "data_description": {
+          "interval": "O ficheiro de todo o país é lido de cada vez, cerca de 10 MB."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "Este local não fica em França."
+    },
+    "abort": {
+      "already_configured": "Já configurado"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Postos de carregamento",
+        "description": "Escolha um local em França e a distância em redor. A primeira leitura do registo nacional demora alguns minutos.",
+        "data": {
+          "location": "Local e raio",
+          "min_power": "Potência mínima",
+          "connectors": "Conectores",
+          "interval": "Minutos entre duas leituras do estado dos pontos"
+        },
+        "data_description": {
+          "interval": "O ficheiro de todo o país é lido de cada vez, cerca de 10 MB."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "Este local não fica em França."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "free_points": {
+        "name": "Pontos de carregamento livres"
+      },
+      "nearest_free": {
+        "name": "Ponto livre mais próximo"
+      },
+      "stations": {
+        "name": "Postos de carregamento"
+      }
+    }
+  }
+}

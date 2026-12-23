@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Stazioni di ricarica",
+        "description": "Scegli un luogo in Francia e la distanza intorno. La prima lettura del registro nazionale richiede alcuni minuti.",
+        "data": {
+          "location": "Luogo e raggio",
+          "min_power": "Potenza minima",
+          "connectors": "Connettori",
+          "interval": "Minuti tra due letture dello stato dei punti"
+        },
+        "data_description": {
+          "interval": "Ogni volta viene letto il file di tutto il paese, circa 10 MB."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "Questo luogo non è in Francia."
+    },
+    "abort": {
+      "already_configured": "Già configurato"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Stazioni di ricarica",
+        "description": "Scegli un luogo in Francia e la distanza intorno. La prima lettura del registro nazionale richiede alcuni minuti.",
+        "data": {
+          "location": "Luogo e raggio",
+          "min_power": "Potenza minima",
+          "connectors": "Connettori",
+          "interval": "Minuti tra due letture dello stato dei punti"
+        },
+        "data_description": {
+          "interval": "Ogni volta viene letto il file di tutto il paese, circa 10 MB."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "Questo luogo non è in Francia."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "free_points": {
+        "name": "Punti di ricarica liberi"
+      },
+      "nearest_free": {
+        "name": "Punto libero più vicino"
+      },
+      "stations": {
+        "name": "Stazioni di ricarica"
+      }
+    }
+  }
+}

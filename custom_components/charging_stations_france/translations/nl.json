@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Laadstations",
+        "description": "Kies een plaats in Frankrijk en de afstand eromheen. De eerste lezing van het nationale register duurt enkele minuten.",
+        "data": {
+          "location": "Plaats en straal",
+          "min_power": "Minimaal vermogen",
+          "connectors": "Aansluitingen",
+          "interval": "Minuten tussen twee lezingen van de toestand"
+        },
+        "data_description": {
+          "interval": "Elke keer wordt het bestand van het hele land gelezen, ongeveer 10 MB."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "Deze plaats ligt niet in Frankrijk."
+    },
+    "abort": {
+      "already_configured": "Al ingesteld"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Laadstations",
+        "description": "Kies een plaats in Frankrijk en de afstand eromheen. De eerste lezing van het nationale register duurt enkele minuten.",
+        "data": {
+          "location": "Plaats en straal",
+          "min_power": "Minimaal vermogen",
+          "connectors": "Aansluitingen",
+          "interval": "Minuten tussen twee lezingen van de toestand"
+        },
+        "data_description": {
+          "interval": "Elke keer wordt het bestand van het hele land gelezen, ongeveer 10 MB."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "Deze plaats ligt niet in Frankrijk."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "free_points": {
+        "name": "Vrije laadpunten"
+      },
+      "nearest_free": {
+        "name": "Dichtstbijzijnde vrije laadpunt"
+      },
+      "stations": {
+        "name": "Laadstations"
+      }
+    }
+  }
+}

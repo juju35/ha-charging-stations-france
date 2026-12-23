@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Töltőállomások",
+        "description": "Válasszon egy franciaországi helyet és a körülötte lévő távolságot. A nemzeti nyilvántartás első beolvasása néhány percig tart.",
+        "data": {
+          "location": "Hely és sugár",
+          "min_power": "Legkisebb teljesítmény",
+          "connectors": "Csatlakozók",
+          "interval": "Percek két állapotolvasás között"
+        },
+        "data_description": {
+          "interval": "Minden alkalommal az egész ország fájlját olvassa be, körülbelül 10 MB."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "Ez a hely nem Franciaországban van."
+    },
+    "abort": {
+      "already_configured": "Már be van állítva"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Töltőállomások",
+        "description": "Válasszon egy franciaországi helyet és a körülötte lévő távolságot. A nemzeti nyilvántartás első beolvasása néhány percig tart.",
+        "data": {
+          "location": "Hely és sugár",
+          "min_power": "Legkisebb teljesítmény",
+          "connectors": "Csatlakozók",
+          "interval": "Percek két állapotolvasás között"
+        },
+        "data_description": {
+          "interval": "Minden alkalommal az egész ország fájlját olvassa be, körülbelül 10 MB."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "Ez a hely nem Franciaországban van."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "free_points": {
+        "name": "Szabad töltőpontok"
+      },
+      "nearest_free": {
+        "name": "Legközelebbi szabad pont"
+      },
+      "stations": {
+        "name": "Töltőállomások"
+      }
+    }
+  }
+}

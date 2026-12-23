@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Stații de încărcare",
+        "description": "Alegeți un loc din Franța și distanța din jur. Prima citire a registrului național durează câteva minute.",
+        "data": {
+          "location": "Loc și rază",
+          "min_power": "Putere minimă",
+          "connectors": "Conectori",
+          "interval": "Minute între două citiri ale stării punctelor"
+        },
+        "data_description": {
+          "interval": "De fiecare dată se citește fișierul întregii țări, circa 10 MB."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "Acest loc nu este în Franța."
+    },
+    "abort": {
+      "already_configured": "Deja configurat"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Stații de încărcare",
+        "description": "Alegeți un loc din Franța și distanța din jur. Prima citire a registrului național durează câteva minute.",
+        "data": {
+          "location": "Loc și rază",
+          "min_power": "Putere minimă",
+          "connectors": "Conectori",
+          "interval": "Minute între două citiri ale stării punctelor"
+        },
+        "data_description": {
+          "interval": "De fiecare dată se citește fișierul întregii țări, circa 10 MB."
+        }
+      }
+    },
+    "error": {
+      "not_in_france": "Acest loc nu este în Franța."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "free_points": {
+        "name": "Puncte de încărcare libere"
+      },
+      "nearest_free": {
+        "name": "Cel mai apropiat punct liber"
+      },
+      "stations": {
+        "name": "Stații de încărcare"
+      }
+    }
+  }
+}

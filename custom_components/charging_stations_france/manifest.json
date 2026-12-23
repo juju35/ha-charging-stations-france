@@ -1,0 +1,15 @@
+{
+  "domain": "charging_stations_france",
+  "name": "Charging Stations France",
+  "after_dependencies": ["frontend", "lovelace"],
+  "categories": ["vehicles_transport", "local_services"],
+  "codeowners": ["@juju35"],
+  "config_flow": true,
+  "dependencies": ["http"],
+  "documentation": "https://github.com/juju35/ha-charging-stations-france",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/juju35/ha-charging-stations-france/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}
