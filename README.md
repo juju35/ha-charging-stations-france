@@ -12,6 +12,10 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-charging-stations-france/main/custom_components/charging_stations_france/brand/icon.png" alt="Charging Stations France" width="120"></p>
 
+<p align="center">
+  <a href="https://transport.data.gouv.fr"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-charging-stations-france/main/images/transport-data-gouv-dark.svg"><img src="https://raw.githubusercontent.com/juju35/ha-charging-stations-france/main/images/transport-data-gouv.svg" alt="transport.data.gouv.fr" height="48"></picture></a>
+</p>
+
 Home Assistant integration for the **public charging stations** around a place in France: which points are free right now, their power, price and opening hours, from the national register of the charging points. With a **Lovelace card** that shows each station, down to the plan of its bays.
 
 No account and no key; several places can be followed.
@@ -20,8 +24,8 @@ No account and no key; several places can be followed.
 
 | Card | Type | What it shows |
 |---|---|---|
-| [Charging Stations](#screenshots) | `custom:charging-stations-card` | The stations, the nearest first: free points by connector and power, price, hours. A tap shows the station from above, one bay per point. |
-| [Charging Stations mini](#mini-card) | `custom:charging-stations-mini-card` | The nearest station with a free point under the banner, with a zoom to the full card. |
+| [Charging Stations](#charging-stations) | `custom:charging-stations-card` | The stations, the nearest first: free points by connector and power, price, hours. A tap shows the station from above, one bay per point. |
+| [Charging Stations mini](#charging-stations-mini) | `custom:charging-stations-mini-card` | The nearest station with a free point under the banner, with a zoom to the full card. |
 
 | Card | Mini card |
 |---|---|
@@ -30,12 +34,23 @@ No account and no key; several places can be followed.
 ## Features
 
 - **Free, in use, out of order**: the state of each point, near real time, for the networks that publish it
-- **The nearest free point**, in an open station, with its distance
+- **The nearest free point**, in an open station, with its distance, as sensors for your automations
 - **What charges your car**: a minimum power and the connectors you can use
-- Price, bank card, free of charge or reserved access, opening hours, accessible spaces, height limit
-- **Directions** in one tap
 - Several places: home, work, the holidays
 - Set up from the interface, 22 languages, no account and no key
+
+### Charging Stations
+
+- The stations around the place, the nearest first: free points by connector and power, price, opening hours
+- Bank card, free of charge or reserved access, accessible spaces and height limit
+- A tap opens a station: its plan seen from above, one bay per point, in the colour of its state
+- **Directions** in one tap
+- Illustrated header, by day or by night with a dark theme; `prefers-reduced-motion` honoured
+
+### Charging Stations mini
+
+- The nearest station with a free point, under the same banner
+- A button opens the full card
 
 ## Prerequisites
 
@@ -208,6 +223,7 @@ With `prefers-reduced-motion`, everything stays still.
 - If the states cannot be read, the last ones are kept for an hour, then the stations stay without them
 - Names, prices and hours are what the operators declare; prices are free text and may be missing
 - The places followed each read both files: a few of them is fine, dozens is not
+- Data: [national base of the charging points for electric vehicles](https://transport.data.gouv.fr/) (IRVE), consolidated by transport.data.gouv.fr, under the French Open Licence 2.0 (Etalab). This project is not affiliated with it. The stations of the screenshots are fictional.
 
 To debug:
 
@@ -264,10 +280,6 @@ The integration and the card follow the language of Home Assistant. Currently su
 | Ελληνικά | `el` |
 
 Contributions for additional languages are welcome!
-
-## Credits
-
-Data: [national base of the charging points for electric vehicles](https://transport.data.gouv.fr/) (IRVE), consolidated by transport.data.gouv.fr, under the French Open Licence 2.0 (Etalab). This project is not affiliated with it. The stations of the screenshots are fictional.
 
 ## License
 
