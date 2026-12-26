@@ -2,7 +2,7 @@
  * Charging Stations France cards: the public charging stations around a place, their free points, prices and opening hours.
  * Served by the charging_stations_france integration (https://github.com/juju35/ha-charging-stations-france).
  */
-const CHARGING_STATIONS_CARD_VERSION = '1.0.0';
+const CHARGING_STATIONS_CARD_VERSION = '1.0.1';
 
 // UI strings, one entry per language (the names of the entities and of their states are Home Assistant's).
 const STRINGS = {
@@ -361,6 +361,28 @@ class ChargingStationsCard extends HTMLElement {
     this._render();
   }
 
+  // Writes the card, the same <ha-card> from one draw to the next: a new one stays empty until its own first render, a
+  // moment later, and measuring the status pill or giving the focus back in between would lay the page out without the
+  // card, which moves its scroll position.
+  _fill(html) {
+    const root = this.shadowRoot;
+    const card = root.querySelector('ha-card');
+    const next = card && document.createElement('template');
+    if (next) next.innerHTML = html;
+    const fresh = next?.content.querySelector('ha-card');
+    if (!fresh) {
+      root.innerHTML = html;
+      return;
+    }
+    for (const { name } of [...card.attributes]) card.removeAttribute(name);
+    for (const { name, value } of fresh.attributes) card.setAttribute(name, value);
+    card.replaceChildren(...fresh.childNodes);
+    const nodes = [...next.content.childNodes];
+    for (const node of [...root.childNodes]) if (node !== card) node.remove();
+    card.before(...nodes.slice(0, nodes.indexOf(fresh)));
+    card.after(...nodes.slice(nodes.indexOf(fresh) + 1));
+  }
+
   _render() {
     // A form being filled is not drawn again under the fingers.
     if (!this._config || !this._hass || (this._ui.form && this._sig)) return;
@@ -374,7 +396,7 @@ class ChargingStationsCard extends HTMLElement {
     if (html === this._sig) return;
     this._sig = html;
     const active = this.shadowRoot.activeElement?.dataset?.k;
-    this.shadowRoot.innerHTML = html;
+    this._fill(html);
     this._bind(active);
     this._fitDrawn();
   }
