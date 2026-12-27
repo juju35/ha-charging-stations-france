@@ -4,6 +4,7 @@
 
 ### Fixes
 - **Header**: the car of the picture is a new, more detailed green one.
+- **Header**: the whole picture is redrawn with more detail, by day and by night: the solar roof, the shop, the chargers and the cars plugged in. A free point is shown by its lit bay; when none is free, a car stands there.
 
 ## 1.0.1 - 2026-12-26
 
