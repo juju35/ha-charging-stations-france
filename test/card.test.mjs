@@ -158,7 +158,7 @@ test('a station from above: a bay per point, the facts, the way to it', () => {
 });
 
 test('the status: nothing free, a closed station, nothing known', () => {
-  assert.match(html(render(hass([SOUTH]))), /banner wa".*None free/s);
+  assert.match(html(render(hass([SOUTH]))), /banner wa f-full".*None free/s);
   assert.match(html(render(hass([{ ...HALL, open: false, always_open: false }]))), /banner wa".*Closed/s);
   assert.match(html(render(hass([ANNEX]))), /banner na".*Unknown state/s);
 });
@@ -182,4 +182,16 @@ test('mini card: the nearest free station, or the nearest one', () => {
   const type = 'charging-stations-mini-card';
   assert.match(html(render(hass([SOUTH, HALL]), { type })), /class="mi".*Market Hall.*CCS 150 kW.*2 \/ 3 free/s);
   assert.match(html(render(hass([SOUTH]), { type })), /class="mi".*South station.*Full/s);
+});
+
+test('the header: a free, a full and an unknown station, by day and by night', () => {
+  const { context } = load();
+  const draw = (night, flags) => vm.runInContext(`sceneSvg(${night}, ${JSON.stringify(flags)})`, context);
+  const all = [['free'], ['full'], []].flatMap((flags) => [draw(false, flags), draw(true, flags)]);
+  assert.equal(new Set(all).size, 6);
+  // No id nor figure in the drawing: several cards share a page, and nothing is made up.
+  for (const svg of all) assert.doesNotMatch(svg, / id="|<text|NaN|undefined/);
+  assert.match(draw(false, ['free']), /class="glow"/);
+  for (const flags of [['full'], []]) assert.doesNotMatch(draw(false, flags), /class="glow"/);
+  assert.equal(draw(false, ['free']), all[0]);
 });

@@ -110,7 +110,7 @@ function cardModel(hass, config) {
     free,
     read: a.states_read,
     level: free.length ? 'ok' : read ? 'wa' : 'na',
-    flags: free.length ? ['free'] : [],
+    flags: free.length ? ['free'] : read && !states.includes('free') ? ['full'] : [],
     status: free.length ? tr(hass, 'free_at', { d: away(hass, free[0].distance) }) : read ? tr(hass, 'none_free') : tr(hass, 'unknown'),
     // The sensors count every station, the list holds the nearest ones.
     sub: all.length ? tr(hass, 'sub', { n: numeric(hass.states?.[own.stations]) ?? all.length, m: numeric(points) ?? 0 }) : '',
@@ -201,8 +201,9 @@ const MORE_STYLES = `
   .hd2 { all: unset; display: flex; align-items: center; gap: 10px; cursor: pointer; border-radius: 10px; } .big { font-size: 16px; line-height: 20px; }
   .plug { display: flex; flex-direction: column; gap: 2px; --mdc-icon-size: 18px; } .plug .nm { font-size: 13px; } .plug > .nm { font-size: 16px; line-height: 20px; }
   .plan { display: block; width: 100%; }
-  .scene .free { display: none; } .f-free .scene .free { display: inline; animation: glow 2s ease-in-out infinite; } .f-free .scene .busy { display: none; }
-  @keyframes glow { 50% { opacity: .55; } }
+  .scene .glow { animation: glow 2s ease-in-out infinite; } @keyframes glow { 50% { opacity: .55; } }
+  .scene .current { animation: current 1s linear infinite; } @keyframes current { to { stroke-dashoffset: -10; } }
+  .scene .spin { animation: spin 4s linear infinite; } @keyframes spin { to { transform: rotate(120deg); } }
 `;
 
 // ── Illustration ─────────────────────────────────────────────────────────────
@@ -235,7 +236,6 @@ const CS_CITY_CAR = [
   ['#09803f', 'M55.4 242 57.7 245.2 61.8 249 486.4 249 485 244 485.7 242Z'],
   ['#077b3e', 'M60.6 248 65.5 251.7 69 254 76 255 162.1 255 193 253 304.3 255 489.4 255 487 251 486.1 248Z'],
   ['#05763e', 'M76 255 77.6 260.5 177.6 254 69 254ZM360 256 485.9 258.9 490 258 490 256 488.8 254 248.7 254Z'],
-  ['None', 'M77.6 260.5 84.9 260 77.4 260Z'],
   ['#112334', 'M155 117 159 117 157.2 113.9 156 114 139 84 138 84 154 114 153.4 114.1Z'],
   ['#112134', 'M117.5 124 127 123 125.6 124 126 124 102 144 99 147 98.4 147 90 154 116 156 151 126 292 130 297 131.2 303.3 133.5 315.5 139.2 330.8 147.7 342.7 154.7 356 163 369 162 318 130 314.9 128.2 308.5 125 302.2 122.4 299 121.2 292.5 119.4 286.1 118.1 282.8 117.6 276.3 117.1 241.6 116.2 212.6 115.9 185.9 116.3 161.7 117.3 139.7 118.9 120.2 121.2 107.1 123.3 107 123.9 107.1 124Z'],
   ['#a2e779', 'M124.7 119.4 135 118.3 145.7 117.3 168.1 115.8 191.9 114.8 204.3 114.5 230.3 114.3 257.7 114.6 275.9 115.1 279.7 115.3 287.1 116.1 290.7 116.8 297.5 118.5 300.7 119.5 303.9 120.7 307 122.1 310 123.5 312.9 125.1 315.7 126.9 318.5 128.9 370.5 160.9 371.5 159.1 370 158.2 369 158 357.7 151.4 323.7 131 317.2 127.2 311.1 123.9 305.4 121.1 299.9 118.7 294.3 116.8 288.6 115.2 282.6 114.1 276.1 113.4 269 113 257.8 112.6 243.9 112.4 217.1 112.3 204.3 112.5 179.7 113.3 156.5 114.5 141.4 115.7 127.9 117.6 120.8 118.7 115.2 119.9 110.3 121.3Z'],
@@ -286,17 +286,195 @@ const csRepaint = (hex, paint) => {
   const share = light > 0.39 ? (light - 0.39) / 0.61 : (0.39 - light) / 0.39;
   return `#${rgb(paint).map((v) => Math.round(v + ((light > 0.39 ? 255 : 0) - v) * share).toString(16).padStart(2, "0")).join("")}`;
 };
+// Drawing: a rectangle, a path, a line, a disc, and a drawing put at a place and a scale; `more` is any other attribute.
+const csNum = (n) => String(Math.round(n * 100) / 100);
+const csRect = (x, y, w, h, fill, round = 0, more = '') =>
+  `<rect x="${csNum(x)}" y="${csNum(y)}" width="${csNum(w)}" height="${csNum(h)}"${round ? ` rx="${round}"` : ''} fill="${fill}"${more ? ` ${more}` : ''}/>`;
+const csPath = (d, fill, more = '') => `<path d="${d}" fill="${fill}"${more ? ` ${more}` : ''}/>`;
+const csLine = (d, stroke, width = 1, more = '') => `<path d="${d}" stroke="${stroke}" stroke-width="${width}" fill="none" stroke-linecap="round" stroke-linejoin="round"${more ? ` ${more}` : ''}/>`;
+const csDisc = (x, y, radius, fill, more = '') => `<circle cx="${csNum(x)}" cy="${csNum(y)}" r="${radius}" fill="${fill}"${more ? ` ${more}` : ''}/>`;
+const csAt = (x, y, scale, drawing, more = '') => `<g transform="translate(${csNum(x)} ${csNum(y)}) scale(${scale})"${more ? ` ${more}` : ''}>${drawing}</g>`;
+const csCloud = (x, y, k, a, b) =>
+  csAt(
+    x,
+    y,
+    k,
+    `${csPath('M2 14q-1-6 5-7q1-7 9-6q7-2 10 5q7-1 7 5q3 3-1 5H5q-3 0-3-2Z', a)}${csPath('M2 14q6 1 9-1q5 2 9-.5q5 2 13-1.5q2 3-2 5H5q-3 0-3-2Z', b)}${csPath('M9 6q2-3 6-3q-3 1.5-3.5 4Z', '#fff', 'opacity=".7"')}`,
+  );
+const csTree = (x, y, k, t) =>
+  csAt(
+    x,
+    y,
+    k,
+    `${csPath('M-1.6 0Q-.8-8-1.2-14H1.2Q.8-8 1.8 0Z', t[3])}${csLine('M0-9L-3.5-14M0-11L3.5-16', t[3], 1)}${csDisc(-5.5, -16, 5.5, t[0])}${csDisc(5.5, -17, 5.8, t[0])}${csDisc(0, -23, 7, t[0])}${csDisc(-3, -21, 5.5, t[1])}${csDisc(4, -20, 4.8, t[1])}${csDisc(-1.5, -26, 4, t[2])}${csDisc(-6.5, -18, 2.6, t[2])}${csDisc(4.5, -22, 2.2, t[2])}${csLine('M-3-15q1 1.5 2.5 1M4-14q1 1 2.5 .3M1-19q1 1 2 .5', t[3], 0.5, 'opacity=".5"')}`,
+  );
+const csStars = (xs) => xs.map(([x, y, q]) => csDisc(x, y, q, '#eef3ff')).join('');
+// The leaves of the trees from the darkest to the lightest, then the trunk.
+const CS_LEAVES = { day: ['#3f8250', '#57a062', '#7fbf78', '#6f4f35'], night: ['#1a3834', '#264b42', '#35604f', '#2c2a2c'] };
 // The car, its nose to the left at `x`, `w` wide, its wheels on `y`; `paint`: another colour than its green.
-const csCityCar = (x, y, w, paint) => {
+const csCityCar = (x, y, w, night, paint) => {
   const k = w / 437;
-  const parts = CS_CITY_CAR.map(([fill, d, opacity]) => `<path d="${d}" fill="${paint ? csRepaint(fill, paint) : fill}"${opacity ? ` opacity="${opacity}"` : ""}/>`);
-  return `<g transform="translate(${(x + w + 53 * k).toFixed(2)} ${(y - 288 * k).toFixed(2)}) scale(${(-k).toFixed(4)} ${k.toFixed(4)})">${parts.join("")}</g>`;
+  const parts = CS_CITY_CAR.map(([fill, d, opacity]) => `<path d="${d}" fill="${paint ? csRepaint(fill, paint) : fill}"${opacity ? ` opacity="${opacity}"` : ''}/>`).join('');
+  return `<ellipse cx="${csNum(x + w / 2)}" cy="${y}" rx="${csNum(w * 0.48)}" ry="${csNum(w * 0.026)}" fill="#000" opacity=".3"/><g transform="translate(${csNum(x + w + 53 * k)} ${csNum(y - 288 * k)}) scale(${(-k).toFixed(4)} ${k.toFixed(4)})"${night ? ' style="filter:brightness(.8)"' : ''}>${parts}</g>`;
+};
+// The colours of the scene, by day and by night.
+const CS_DAY = {
+  hill: ['#cfe5c4', '#a8d09f', '#86ba80'],
+  town: '#c3d6dd',
+  steel: '#8d9aa5',
+  steelD: '#65727d',
+  steelL: '#cfd8df',
+  panel: '#2f6598',
+  cell: '#7fb2d8',
+  edge: '#22384c',
+  road: '#69727a',
+  line: '#f2f4f5',
+  cab: '#f6f8fa',
+  cabS: '#d3dae0',
+  cabE: '#aab4bd',
+  shop: '#f3eadb',
+  shopS: '#d9ccb6',
+  glass: '#a9d6e8',
+  dark: '#22303b',
+};
+const CS_NIGHT = {
+  hill: ['#1f3844', '#1a303a', '#152830'],
+  town: '#223345',
+  steel: '#5b6875',
+  steelD: '#404b56',
+  steelL: '#8795a1',
+  panel: '#1d3c60',
+  cell: '#416a93',
+  edge: '#101c28',
+  road: '#343b42',
+  line: '#b9c0c6',
+  cab: '#c6ced6',
+  cabS: '#98a3ad',
+  cabE: '#7a8590',
+  shop: '#7b7468',
+  shopS: '#5f594f',
+  glass: '#ffdf95',
+  dark: '#141d25',
+};
+const CS_LIGHTS = { busy: '#2b8ae0', free: '#2fb350', out: '#e03e31', unknown: '#8d9399' };
+const csTurbine = (x, y, k, n) =>
+  csAt(
+    x,
+    y,
+    k,
+    `${csPath('M-1 0L-.5-34H.5L1 0Z', n ? '#6d7f90' : '#fff')}<g transform="translate(0 -34)"><g class="spin">${[0, 120, 240].map((a) => `<path d="M0 0Q1.8-6 0-17Q-1.2-6 0 0Z" fill="${n ? '#8294a5' : '#fff'}" transform="rotate(${a + 12})"/>`).join('')}</g>${csDisc(0, 0, 1.3, n ? '#8fa0b0' : '#e3eaef')}</g>`,
+  );
+// A charger: its light and its screen say its state, its cable hangs unless it is `plugged` in a car.
+const csCharger = (x, y, state, C, n, plugged) => {
+  const k = CS_LIGHTS[state];
+  const sign =
+    state === 'out'
+      ? csLine('M-2.2-32.7L2.2-28.3M2.2-32.7L-2.2-28.3', k, 1.3)
+      : state === 'free'
+        ? csLine('M-2.5-30.5L-.6-28.6L2.7-32.6', k, 1.3)
+        : state === 'unknown'
+          ? csLine('M-2-30.5H2', k, 1.3)
+          : csPath('M.9-33.8L-2.3-29.9H-.2L-.9-27.2L2.3-31.3H.2Z', k);
+  return csAt(
+    x,
+    y,
+    1,
+    `${(n && state !== 'unknown') || state === 'free' ? `<ellipse cx="0" cy="-22" rx="13" ry="25" fill="${k}" opacity="${n ? 0.18 : 0.13}"${state === 'free' ? ' class="glow"' : ''}/>` : ''}<ellipse cx="0" cy="0" rx="10" ry="1.3" fill="#000" opacity=".25"/>${csRect(-8.5, -2.5, 17, 2.5, C.steelD, 0.6)}${csRect(-7, -42, 14, 40, C.cab, 2.2)}${csPath('M4-42h.800q2.2 0 2.2 2.2V-2H4Z', C.cabS)}<rect x="-7" y="-42" width="14" height="40" rx="2.2" fill="none" stroke="${C.cabE}" stroke-width=".7"/>
+ ${csRect(-7, -39.5, 14, 2.2, k)}${csRect(-5.2, -35.3, 9.6, 9.3, C.dark, 1)}${csPath('M-5.2-27V-34.3q0-1 1-1H1Z', '#fff', 'opacity=".1"')}${sign}${csRect(-5.2, -24.5, 4.3, 5, C.dark, 0.6)}${csLine('M-4.3-23.2H-1.8M-4.3-21.8H-1.8', '#8fe3ae', 0.6)}${csRect(0.6, -24.5, 3.8, 2.5, '#fff', 0.4, `stroke="${C.cabE}" stroke-width=".4"`)}${csLine('M1.2-23.2H3.8', '#e8a23a', 0.7)}
+ ${csLine('M-5-7H1M-5-5.3H1M-5-3.6H1', C.cabE, 0.6)}${csRect(-5.2, -17.5, 8.6, 8, C.cabS, 0.8)}${csPath('M1.2-17L-3.3-12.8H-1L-2-10L2.5-14H.2Z', k, 'opacity=".75"')}
+ ${plugged ? '' : `${csLine('M7-24q6 1 5.5 11q-.5 8-4 7q-2.5-1-1.3-8', C.dark, 1.7)}${csRect(6.3, -18.5, 3, 5.5, C.dark, 0.8)}${csRect(6.8, -20, 2, 2, k, 0.4)}`}`,
+  );
+};
+const csCanopy = (C, n) => {
+  let s = n ? csPath('M306 27L300 82H516L504 21Z', '#ffe9b0', 'opacity=".13"') : '';
+  for (const x of [318, 488])
+    s += `${csPath(`M${x - 2.4} 80L${x - 1.7} 38L${x - 13} 26.5H${x - 9.5}L${x} 35.5L${x + 9.5} 25H${x + 13}L${x + 1.7} 38L${x + 2.4} 80Z`, C.steel)}${csPath(`M${x + 0.4} 80V38L${x + 11} 25H${x + 13}L${x + 1.7} 38L${x + 2.4} 80Z`, C.steelD)}${csRect(x - 4.5, 77.5, 9, 2.5, C.steelD, 0.6)}${csLine(`M${x - 2} 72H${x + 2}M${x - 2} 69H${x + 2}`, '#f2b63c', 1.3)}`;
+  s += csPath('M296 21L520 13V18.5L296 27Z', C.edge) + csPath('M296 27L520 18.5V20.5L296 29Z', C.steelL) + csLine('M302 29.2L516 21.2', n ? '#fff3c4' : '#fff', 1.2);
+  const Y = (x, o) => csNum(21 - ((x - 296) * 8) / 224 + o);
+  for (let i = 0; i < 14; i++) {
+    const a = Math.round((298 + i * 15.6) * 10) / 10;
+    const b = Math.round((a + 14.4) * 10) / 10;
+    s +=
+      csPath(`M${a} ${Y(a, 0)}L${csNum(a + 4)} ${Y(a + 4, -8)}H${csNum(b + 4)}L${b} ${Y(b, 0)}Z`, C.panel) +
+      csLine(
+        `${[3.6, 7.2, 10.8].map((dx) => `M${csNum(a + dx)} ${Y(a + dx, 0)}L${csNum(a + dx + 4)} ${Y(a + dx + 4, -8)}`).join('')}M${csNum(a + 2)} ${Y(a + 2, -4)}H${csNum(b + 2)}`,
+        C.cell,
+        0.4,
+      ) +
+      csPath(`M${csNum(a + 3.6)} ${Y(a + 3.6, 0)}L${csNum(a + 7.6)} ${Y(a + 7.6, -8)}h3L${csNum(a + 6.6)} ${Y(a + 6.6, 0)}Z`, '#fff', `opacity="${n ? 0.08 : 0.25}"`) +
+      csLine(`M${a} ${Y(a, 0)}L${csNum(a + 4)} ${Y(a + 4, -8)}H${csNum(b + 4)}L${b} ${Y(b, 0)}Z`, C.steelL, 0.6);
+  }
+  return s;
+};
+const csTotem = (C, n, point) =>
+  `${csRect(-8, -52, 16, 52, C.edge, 1.8)}${csRect(-8, -52, 16, 15, '#2fa35a', 1.8)}${csRect(-8, -40, 16, 3, '#2fa35a')}${csPath('M1.8-50.5L-3.8-43.5H-.6L-1.8-38.8L3.8-46H.6Z', '#fff')}${[CS_LIGHTS[point], CS_LIGHTS.out, CS_LIGHTS.busy].map((k, i) => `${csRect(-6.5, -35 + i * 8.2, 13, 6.8, n ? '#0b141c' : '#101c28', 0.7)}${csDisc(-4.2, -31.6 + i * 8.2, 1.2, k)}${[0, 1, 2].map((j) => csRect(-1.5 + j * 2.7, -33.4 + i * 8.2, 1.9, 3.6, j < 3 - i ? '#fff' : '#46535f', 0.4)).join('')}`).join('')}${csLine('M-5-7.5H5M-5-5H2', C.steel, 0.8)}${csRect(-9.5, -2, 19, 2, C.steelD, 0.5)}`;
+const csCone = (x, y) => csAt(x, y, 1, `${csRect(-3.8, -1.3, 7.6, 1.3, '#c9471c', 0.4)}${csPath('M-2.6-1.3L-.6-9H.6L2.6-1.3Z', '#f0682f')}${csPath('M-1.9-4H1.9L1.4-6H-1.4Z', '#fff')}`);
+// The header's scene in a 520 × 80 box: a charging station under its solar roof, by day or by night. `state`: `free` when a
+// point is, `full` when none is, `unknown` when nothing says it or the station is closed.
+const csScene = (night, state) => {
+  const point = state === 'full' ? 'busy' : state;
+  const C = night ? CS_NIGHT : CS_DAY,
+    t = night ? CS_LEAVES.night : CS_LEAVES.day;
+  let s = night
+    ? csStars([
+        [250, 8, 0.6],
+        [268, 22, 0.5],
+        [284, 6, 0.8],
+        [232, 16, 0.5],
+        [214, 7, 0.7],
+        [308, 5, 0.5],
+      ]) +
+      csDisc(272, 14, 6.5, '#f4f1dc') +
+      csDisc(275, 12, 5.6, '#13223a')
+    : `${csDisc(278, 14, 15, '#ffe9a8', 'opacity=".4"')}${csDisc(278, 14, 8, '#ffd45e')}${csCloud(236, 9, 0.75, '#fff', '#dcecf2')}`;
+  s +=
+    csPath('M190 80Q250 44 330 56T520 46V80Z', C.hill[0]) +
+    csTurbine(264, 64, 0.8, night) +
+    csTurbine(253, 68, 0.5, night) +
+    csPath('M340 66V56h6v-4h5v4h7V49h9v7h6v-9h4v-3h2v3h5v12h8v-6h9v-5h8v8h7v-4h10v9h7v-8h11v-4h8v8h9v12Z', C.town) +
+    csPath('M180 80Q250 58 340 65T520 60V80Z', C.hill[1]) +
+    csPath('M200 80Q290 68 380 72T520 69V80Z', C.hill[2]);
+  // the shop behind
+  s += `${csRect(334, 50, 54, 29, C.shop)}${csRect(380, 50, 8, 29, C.shopS)}${csRect(331, 47, 60, 4, '#2fa35a', 0.6)}${csRect(331, 50.2, 60, 1, C.edge)}${csRect(338, 55, 26, 18, C.glass, 0.4)}${csLine('M346.7 55V73M355.3 55V73', '#fff', 0.8)}${csPath('M339 73L348 55H352L343 73Z', '#fff', 'opacity=".35"')}${csRect(368, 55, 9, 24, C.dark, 0.4)}${csRect(369, 56, 7, 21, C.glass, 0.3)}${csRect(340, 66, 5, 7, '#d8674f', 0.4)}${csRect(349, 67, 4.5, 6, '#4c6fb0', 0.4)}${csRect(358, 65.5, 4, 7.5, '#e8a23a', 0.4)}`;
+  s +=
+    [398, 410, 470, 500].map((x, i) => csTree(x, 79, [0.62, 0.75, 0.7, 0.85][i], t)).join('') +
+    csPath('M392 80q0-6 5-6q3-3 6 0q4-3 7 0q4-2 7 1q4-3 8 0q4-2 7 0q4-3 8 0q5-2 7 5Z', t[0]) +
+    csPath('M396 80q2-4 5-4q3-2 5 1q4-3 7 0q5-2 7 0q4-2 8 1q3-2 7 0l4 2Z', t[1]);
+  s += csCanopy(C, night) + csAt(284, 82, 1, csTotem(C, night, point));
+  // bays: painted on the ground
+  if (state === 'free') s += `<g class="glow">${csPath('M399 82.5H431L427 89H393Z', '#37b24d', 'opacity=".55"')}</g>${csPath('M414.5 83.5L408.5 86.3H412L410 88.4L417.5 85.3H413.8Z', '#fff')}`;
+  else if (state === 'full') s += csCityCar(396, 83, 54, night, '#c9752f');
+  s +=
+    csCharger(308, 82.5, 'busy', C, night, true) +
+    csCityCar(318, 87, 66, night) +
+    csLine('M314 60Q323 57 321 68T326 74.5', '#22303b', 1.7) +
+    csLine('M314 60Q323 57 321 68T326 74.5', '#6bb7ff', 0.6, 'stroke-dasharray="2 3" class="current"') +
+    csCharger(390, 82.5, point, C, night, state === 'full') +
+    csCharger(438, 82.5, 'out', C, night) +
+    csCone(428, 88) +
+    csCharger(455, 82.5, 'busy', C, night, true) +
+    csCityCar(464, 87, 55, night, '#2f7fc1') +
+    csLine('M461 60Q469 58 467.5 68T471.5 75.5', '#22303b', 1.7) +
+    csLine('M461 60Q469 58 467.5 68T471.5 75.5', '#6bb7ff', 0.6, 'stroke-dasharray="2 3" class="current"');
+  if (state === 'full') s += csLine('M396 60Q402 59 400.5 67T404 72.5', '#22303b', 1.5);
+  return s;
+};
+// The car park, a strip 10 px high.
+const csGround = (night) => {
+  const C = night ? CS_NIGHT : CS_DAY;
+  let s = csRect(0, 0, 520, 10, C.road) + csRect(0, 0, 520, 1, night ? '#495159' : '#828b93');
+  for (let i = 0; i < 8; i++) s += csLine(`M${22 + i * 70} 1L${15 + i * 70} 10`, C.line, 1.5);
+  return s;
 };
 
-// The header's scene in a 520 × 80 box and its strip of ground; `.n` shows at night only, `.d` by day only, and `.f-…` with
-// a flag of the model (MORE_STYLES).
-const SCENE = `<g transform="translate(262 6) scale(0.8)" fill="#fff" fill-opacity="0.9"><circle cx="8" cy="9" r="6"/><circle cx="17" cy="6" r="8"/><circle cx="27" cy="9" r="6"/><rect x="6" y="8" width="23" height="7" rx="3.5"/></g><path d="M190 80Q260 56 340 66T520 60V80Z" fill="#b5dbb0"/><g transform="translate(272 80) scale(0.9)"><path d="M-1.5 0L-1-12H1L1.5 0Z" fill="#7a5638"/><circle cx="0" cy="-18" r="9" fill="#4f9a5b"/><circle cx="-6" cy="-13" r="6" fill="#458c51"/><circle cx="6" cy="-14" r="6.5" fill="#5dab69"/></g><g transform="translate(508 80) scale(1)"><path d="M-1.5 0L-1-12H1L1.5 0Z" fill="#7a5638"/><circle cx="0" cy="-18" r="9" fill="#4f9a5b"/><circle cx="-6" cy="-13" r="6" fill="#458c51"/><circle cx="6" cy="-14" r="6.5" fill="#5dab69"/></g><path d="M296 20L500 12V18L296 26Z" fill="#33526b"/><path d="M298 20.0L316 19.3V24.3L298 25.0Z" fill="#3f78a8" stroke="#9cc3de" stroke-width=".6"/><path d="M318 19.22L336 18.52V23.52L318 24.22Z" fill="#3f78a8" stroke="#9cc3de" stroke-width=".6"/><path d="M338 18.44L356 17.740000000000002V22.740000000000002L338 23.44Z" fill="#3f78a8" stroke="#9cc3de" stroke-width=".6"/><path d="M358 17.66L376 16.96V21.96L358 22.66Z" fill="#3f78a8" stroke="#9cc3de" stroke-width=".6"/><path d="M378 16.88L396 16.18V21.18L378 21.88Z" fill="#3f78a8" stroke="#9cc3de" stroke-width=".6"/><path d="M398 16.1L416 15.4V20.4L398 21.1Z" fill="#3f78a8" stroke="#9cc3de" stroke-width=".6"/><path d="M418 15.32L436 14.620000000000001V19.62L418 20.32Z" fill="#3f78a8" stroke="#9cc3de" stroke-width=".6"/><path d="M438 14.54L456 13.84V18.84L438 19.54Z" fill="#3f78a8" stroke="#9cc3de" stroke-width=".6"/><path d="M458 13.76L476 13.06V18.060000000000002L458 18.759999999999998Z" fill="#3f78a8" stroke="#9cc3de" stroke-width=".6"/><path d="M478 12.98L496 12.280000000000001V17.28L478 17.98Z" fill="#3f78a8" stroke="#9cc3de" stroke-width=".6"/><path d="M306 25V80M490 18V80" stroke="#8d9aa5" stroke-width="4"/><g transform="translate(332 80)"><rect x="-7" y="-36" width="14" height="36" rx="3" fill="#f4f6f8" stroke="#b7c0c8"/><rect x="-7" y="-36" width="14" height="4" rx="2" fill="#2b8ae0"/><rect x="-4.500" y="-29" width="9" height="8" rx="1" fill="#22303b"/><path d="M1-28L-2-24.500H.5L-1-22L2-25.500H-.5Z" fill="#2b8ae0"/><path d="M7-20Q14-18 12-8" stroke="#37424c" stroke-width="2" fill="none"/></g>${csCityCar(342, 80, 46)}<g class="free"><g transform="translate(400 80)"><rect x="-7" y="-36" width="14" height="36" rx="3" fill="#f4f6f8" stroke="#b7c0c8"/><rect x="-7" y="-36" width="14" height="4" rx="2" fill="#37b24d"/><rect x="-4.500" y="-29" width="9" height="8" rx="1" fill="#22303b"/><path d="M1-28L-2-24.500H.5L-1-22L2-25.500H-.5Z" fill="#37b24d"/><path d="M7-20Q14-18 12-8" stroke="#37424c" stroke-width="2" fill="none"/></g></g><g class="busy"><g transform="translate(400 80)"><rect x="-7" y="-36" width="14" height="36" rx="3" fill="#f4f6f8" stroke="#b7c0c8"/><rect x="-7" y="-36" width="14" height="4" rx="2" fill="#2b8ae0"/><rect x="-4.500" y="-29" width="9" height="8" rx="1" fill="#22303b"/><path d="M1-28L-2-24.500H.5L-1-22L2-25.500H-.5Z" fill="#2b8ae0"/><path d="M7-20Q14-18 12-8" stroke="#37424c" stroke-width="2" fill="none"/></g></g><g transform="translate(424 80)"><rect x="-7" y="-36" width="14" height="36" rx="3" fill="#f4f6f8" stroke="#b7c0c8"/><rect x="-7" y="-36" width="14" height="4" rx="2" fill="#e03e31"/><rect x="-4.500" y="-29" width="9" height="8" rx="1" fill="#22303b"/><path d="M1-28L-2-24.500H.5L-1-22L2-25.500H-.5Z" fill="#e03e31"/><path d="M7-20Q14-18 12-8" stroke="#37424c" stroke-width="2" fill="none"/></g><g transform="translate(448 80)"><rect x="-7" y="-36" width="14" height="36" rx="3" fill="#f4f6f8" stroke="#b7c0c8"/><rect x="-7" y="-36" width="14" height="4" rx="2" fill="#2b8ae0"/><rect x="-4.500" y="-29" width="9" height="8" rx="1" fill="#22303b"/><path d="M1-28L-2-24.500H.5L-1-22L2-25.500H-.5Z" fill="#2b8ae0"/><path d="M7-20Q14-18 12-8" stroke="#37424c" stroke-width="2" fill="none"/></g>${csCityCar(456, 80, 38, "#2f7fc1")}`;
-const GROUND = `<rect y="80" width="520" height="10" fill="#6a737b"/><path d="M20 80L14 90" stroke="#f2f4f5" stroke-width="1.700"/><path d="M52 80L46 90" stroke="#f2f4f5" stroke-width="1.700"/><path d="M84 80L78 90" stroke="#f2f4f5" stroke-width="1.700"/><path d="M116 80L110 90" stroke="#f2f4f5" stroke-width="1.700"/><path d="M148 80L142 90" stroke="#f2f4f5" stroke-width="1.700"/><path d="M180 80L174 90" stroke="#f2f4f5" stroke-width="1.700"/><path d="M212 80L206 90" stroke="#f2f4f5" stroke-width="1.700"/><path d="M244 80L238 90" stroke="#f2f4f5" stroke-width="1.700"/><path d="M276 80L270 90" stroke="#f2f4f5" stroke-width="1.700"/><path d="M308 80L302 90" stroke="#f2f4f5" stroke-width="1.700"/><path d="M340 80L334 90" stroke="#f2f4f5" stroke-width="1.700"/><path d="M372 80L366 90" stroke="#f2f4f5" stroke-width="1.700"/><path d="M404 80L398 90" stroke="#f2f4f5" stroke-width="1.700"/><path d="M436 80L430 90" stroke="#f2f4f5" stroke-width="1.700"/><path d="M468 80L462 90" stroke="#f2f4f5" stroke-width="1.700"/><path d="M500 80L494 90" stroke="#f2f4f5" stroke-width="1.700"/>`;
+// A drawing is made once: the card asks for the same one at every update.
+const csDrawn = new Map();
+const sceneSvg = (night, flags) => {
+  const state = ['free', 'full'].find((flag) => flags.includes(flag)) || 'unknown';
+  const key = `${night}-${state}`;
+  if (!csDrawn.has(key)) csDrawn.set(key, csScene(night, state));
+  return csDrawn.get(key);
+};
 
 // ── Header pill ──────────────────────────────────────────────────────────────
 // The status pill's place, decided by measurement after each render and each new width (the same rule on every card): on
@@ -493,7 +671,7 @@ class ChargingStationsCard extends HTMLElement {
     const name = this._config.title || model.title || tr(hass, 'title');
     const label = esc(tr(hass, this._zoomed ? 'collapse' : 'expand'));
     const zoom = this.constructor.mini ? `<button class="zoom" title="${label}" aria-label="${label}" aria-expanded="${Boolean(this._zoomed)}" data-k="zoom">${icon(this._zoomed ? 'arrow-collapse' : 'arrow-expand')}</button>` : '';
-    return `<div class="banner ${model.level}${night ? ' night' : ''}${(model.flags || []).map((flag) => ` f-${flag}`).join('')}"><svg class="scene" viewBox="0 0 520 80" aria-hidden="true">${SCENE}</svg><svg class="gnd" viewBox="0 0 520 10" aria-hidden="true">${[0, -520, -1040].map((x) => `<g transform="translate(${x} -80)">${GROUND}</g>`).join('')}</svg>
+    return `<div class="banner ${model.level}${night ? ' night' : ''}${(model.flags || []).map((flag) => ` f-${flag}`).join('')}"><svg class="gnd" viewBox="0 0 520 10" aria-hidden="true">${[0, -520, -1040].map((x) => `<g transform="translate(${x} 0)">${csGround(night)}</g>`).join('')}</svg><svg class="scene" viewBox="0 0 520 80" aria-hidden="true">${sceneSvg(night, model.flags || [])}</svg>
       <div class="head"><div class="badge">${icon(BADGE)}</div><div class="tt"><div class="trow"><div class="title">${esc(name)}</div><span class="bpill" title="${esc(model.status)}" aria-label="${esc(model.status)}"><span class="bdot"></span><span class="bpt">${esc(model.status)}</span></span></div>${model.sub ? `<div class="subt" title="${esc(model.sub)}">${esc(model.sub)}</div>` : ''}</div></div>${zoom}</div>`;
   }
 
@@ -593,12 +771,10 @@ const STYLES = `
   svg text { font-family: inherit; }
   .mi { padding: 10px 12px; display: flex; align-items: center; gap: 10px; min-width: 0; } .mi:empty { display: none; }
   /* Illustrated header: 90 px, a 10 px strip of ground at the bottom. */
-  .banner { position: relative; height: 90px; overflow: hidden; background: linear-gradient(#cfeaf6, #e9f6ee); --bt: #10273b; --bs: #33495c; --ic: color-mix(in srgb, var(--c) 80%, #10273b); --sw: 240px; --sc: 1; }
-  .banner.night { background: linear-gradient(#0e1b30, #1d3441); --bt: #fff; --bs: #d5dde6; --ic: color-mix(in srgb, var(--c) 60%, #fff); }
+  .banner { position: relative; height: 90px; overflow: hidden; background: linear-gradient(#bfe3f5, #eef8ee); --bt: #10273b; --bs: #33495c; --ic: color-mix(in srgb, var(--c) 80%, #10273b); --sw: 240px; --sc: 1; }
+  .banner.night { background: linear-gradient(#0c1730, #24404f); --bt: #fff; --bs: #d5dde6; --ic: color-mix(in srgb, var(--c) 60%, #fff); }
   .scene { position: absolute; right: 0; bottom: 10px; width: 520px; height: 80px; overflow: visible; transform: scale(var(--sc)); transform-origin: 100% 100%; }
   .gnd { position: absolute; right: 0; bottom: 0; width: 520px; height: 10px; overflow: visible; }
-  .night :is(.scene, .gnd) { filter: brightness(.62) saturate(.9); }
-  .banner .n { display: none; } .night .n { display: inline; } .night .d { display: none; }
   .head { position: relative; z-index: 1; height: 80px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 var(--sw) 0 12px; }
   .badge { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--ic); background: rgba(255,255,255,.72); box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); --mdc-icon-size: 24px; }
   .night .badge { background: rgba(10,18,32,.5); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }

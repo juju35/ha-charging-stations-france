@@ -45,7 +45,7 @@ No account and no key; several places can be followed.
 - Bank card, free of charge or reserved access, accessible spaces and height limit
 - A tap opens a station: its plan seen from above, one bay per point, in the colour of its state
 - **Directions** in one tap
-- Illustrated header, by day or by night with a dark theme; `prefers-reduced-motion` honoured
+- Illustrated header, by day or by night with a dark theme, with a lit bay while a point is free and a car there when none is; `prefers-reduced-motion` honoured
 
 ### Charging Stations mini
 
@@ -207,11 +207,11 @@ Mini card, nothing free:
 
 ### Animations
 
-The light of the charger in the header, while a point is free:
+The lit bay in the header, while a point is free, and the current in the cables:
 
 | Light | Dark |
 |---|---|
-| <img src="https://raw.githubusercontent.com/juju35/ha-charging-stations-france/main/screenshots/charging.gif" alt="The light of the charger in the header, while a point is free" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-charging-stations-france/main/screenshots/charging-dark.gif" alt="The light of the charger in the header, while a point is free, dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-charging-stations-france/main/screenshots/charging.gif" alt="The lit bay in the header, while a point is free, and the current in the cables" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-charging-stations-france/main/screenshots/charging-dark.gif" alt="The lit bay in the header, while a point is free, and the current in the cables, dark" width="400"> |
 
 With `prefers-reduced-motion`, everything stays still.
 
