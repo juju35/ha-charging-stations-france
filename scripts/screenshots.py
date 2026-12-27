@@ -194,6 +194,8 @@ customElements.define('ha-card', class extends HTMLElement {
   }
 });
 customElements.define('ha-icon', class extends HTMLElement {
+  static get observedAttributes() { return ["icon"]; }
+  attributeChangedCallback() { if (this.isConnected) this.connectedCallback(); }
   connectedCallback() {
     const path = ICONS[this.getAttribute('icon').slice(4)] || '';
     this.attachShadow({ mode: 'open' }).innerHTML =
