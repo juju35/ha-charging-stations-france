@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import Final
 
 DOMAIN: Final = "charging_stations_france"
-VERSION: Final = "1.0.1"
+VERSION: Final = "1.0.2"
 
 # The Lovelace card served by the integration.
 CARD_URL: Final = f"/{DOMAIN}/charging-stations-card.js"
