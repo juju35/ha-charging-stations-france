@@ -12,6 +12,9 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-charging-stations-france/main/custom_components/charging_stations_france/brand/icon.png" alt="Charging Stations France" width="120"></p>
 
+<p align="center">💛 <b>Free and open source.</b> Support my work with a coffee or a <a href="https://github.com/juju35/ha-charging-stations-france">star on GitHub ⭐</a><br>
+<a href="https://buymeacoffee.com/julienstep9"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="36"></a></p>
+
 <p align="center">
   <a href="https://transport.data.gouv.fr"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-charging-stations-france/main/images/transport-data-gouv-dark.svg"><img src="https://raw.githubusercontent.com/juju35/ha-charging-stations-france/main/images/transport-data-gouv.svg" alt="transport.data.gouv.fr" height="48"></picture></a>
 </p>
